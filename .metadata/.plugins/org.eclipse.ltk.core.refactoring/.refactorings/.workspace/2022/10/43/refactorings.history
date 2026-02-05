@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="リソース名 &apos;Sukeneko2Sagawa&apos; を &apos;Bugyo2Freee&apos; に変更します" description="リソース &apos;Sukeneko2Sagawa&apos; の名前変更" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="/Sukeneko2Sagawa" name="Bugyo2Freee" stamp="1666353405868" updateReferences="true"/>
+</session>

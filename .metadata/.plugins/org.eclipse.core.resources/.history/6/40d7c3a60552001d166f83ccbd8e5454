@@ -1,0 +1,86 @@
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
+import java.util.Scanner;
+
+import com.orangesignal.csv.CsvConfig;
+import com.orangesignal.csv.manager.CsvManager;
+import com.orangesignal.csv.manager.CsvManagerFactory;
+
+/**
+ * @author tmaruyama
+ *
+ */
+public class Bugyo2Freee {
+
+	/**
+	 * @param args
+	 */
+	@SuppressWarnings("unchecked")
+	public static void main(String[] args) {
+
+
+		String target = null;
+		if (args.length >= 1 && (1 <= Integer.valueOf(args[0]) && Integer.valueOf(args[0]) <= 3)) {
+			target = args[0];
+		} else {
+			Scanner scan = null;
+			do {
+				System.out.println("Enter 1: 仕入");
+				scan = new Scanner(System.in);
+				target = scan.next();
+			} while (Integer.valueOf(target) < 1 || 1 < Integer.valueOf(target));
+			scan.close();
+		}
+
+		CsvConfig cfg = new CsvConfig(',', '"', '"');
+		cfg.setIgnoreEmptyLines(true);
+
+		CsvManager csvManager = CsvManagerFactory.newCsvManager().config(cfg);
+
+		List<Freee> freees = null;
+		List<? extends InputCsvs> inputcsvs = null;
+		/*
+		 * Read order csv file to associate with Sukeneko list
+		 */
+		String inputFile = null, type = null;
+		try {
+			switch (target) {
+			case "1": // 仕入2Freee
+				inputFile = (args.length == 2 ? args[1] : "sagawa.csv");
+				Utility.adjustHeader(0, inputFile, "sagawa.csv");
+				inputcsvs = csvManager.load(Purchase.class).from(new File("sagawa.csv"), "Windows-31J");
+				freees = Purchases.toFreees((List<Purchase>) inputcsvs);
+				type = "SG";
+				break;
+			}
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+
+		// System.err.println("Target: " + target + ", File name: " + inputFile);
+		/*
+		 * Write sukeneko.csv
+		 */
+		String timestamp = Utility.getTimestamp();
+		String outputFile = "";
+		outputFile = "sagawa" + type + timestamp + ".csv";
+
+		try {
+			switch (target) {
+			case "1": // 仕入2Freee
+				csvManager.save(freees, Freee.class).to(new File(outputFile), "Windows-31J");
+				break;
+			}
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+
+		/*
+		 * ヘッダーを追加
+		 */
+		int index = 3;
+		if (target.contentEquals("2")) index = 2;
+		Utility.adjustHeader(index, outputFile, outputFile);
+	}
+};
